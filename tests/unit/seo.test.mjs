@@ -34,7 +34,7 @@ test('robots.txt aponta para o sitemap, que é XML válido', () => {
   const robots = readFileSync(resolve(ROOT, 'robots.txt'), 'utf8');
   const url = robots.match(/Sitemap: (\S+)/)[1];
   assert.match(url, /sitemap\.xml$/);
-  assert.match(readFileSync(resolve(ROOT, 'sitemap.xml'), 'utf8'), /<urlset[\s\S]*<loc>https:\/\/andrentfs\.github\.io\/kubernetes-visual\/<\/loc>/);
+  assert.match(readFileSync(resolve(ROOT, 'sitemap.xml'), 'utf8'), /<urlset[\s\S]*<loc>https:\/\/hsitadm\.github\.io\/kubernetes-visual\/<\/loc>/);
 });
 
 test('index.html carrega só o loader de idioma, não os dois arquivos de texto (ADR-003)', () => {

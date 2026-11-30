@@ -4,6 +4,8 @@
 
 Curso interactivo y visual de Kubernetes, en español e inglés. Cada concepto es un diagrama isométrico animado que avanzas paso a paso, con una terminal `kubectl` simulada, un simulador de caída de nodes (tumba nodes, vuelve en el tiempo, cambia los tiempos), simulacros de KCNA y KCSA y rutas para los exámenes CKA, CKAD y CKS.
 
+**En línea:** https://hsitadm.github.io/kubernetes-visual/
+
 Este repositorio es un fork de [andrentfs/kubernetes-visual](https://github.com/andrentfs/kubernetes-visual), de André Luiz, con el contenido traducido al español (en lugar del portugués). Ver [LICENSE-CONTENT.md](LICENSE-CONTENT.md).
 
 ![Lección “Cuando se cae un node” servida por el contenedor de preview](docs/img/preview-docker.png)

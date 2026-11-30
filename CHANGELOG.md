@@ -5,6 +5,7 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Changed — Spanish replaces Portuguese (fork)
+- Site URL (canonical, Open Graph, JSON-LD, lesson pages, sitemap, robots.txt) now points to the fork: https://hsitadm.github.io/kubernetes-visual/.
 - **Languages are now Spanish and English.** `i18n/pt.js` was translated into `i18n/es.js` (all 27 lessons, 288 steps, captions, exam tips, simulator and mock-exam UI); diagram labels, CKA/CKAD/CKS pages (`data/certs.js`), the 60 KCNA/KCSA questions and the simulated terminal messages and YAML comments are in Spanish too.
 - The language menu offers **ES Español** and **EN English**; browsers set to Spanish (`es-*`) open in Spanish, everything else in English. `?lang=es` replaces `?lang=pt`.
 - Static lesson pages moved from `licao/<id>/` to `leccion/<id>/` (`hreflang="es"`); sitemap regenerated. `README.pt-BR.md` was replaced by `README.es.md`.

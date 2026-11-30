@@ -4,7 +4,7 @@
 
 A free, visual and interactive Kubernetes course in **English and Spanish**. Each concept is an animated isometric diagram you step through, with a simulated `kubectl` terminal and study tracks for the **CKA**, **CKAD** and **CKS** exams.
 
-**Live (original project):** https://andrentfs.github.io/kubernetes-visual/
+**Live:** https://hsitadm.github.io/kubernetes-visual/ (original project: https://andrentfs.github.io/kubernetes-visual/)
 
 This repository is a fork of [andrentfs/kubernetes-visual](https://github.com/andrentfs/kubernetes-visual) by André Luiz, with the Portuguese content replaced by a Spanish translation.
 

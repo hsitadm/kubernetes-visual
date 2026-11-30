@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node
 import { dirname, resolve } from 'node:path';
 import { loadSite, ROOT } from '../tests/tools/load.mjs';
 
-export const BASE = 'https://andrentfs.github.io/kubernetes-visual/';
+export const BASE = 'https://hsitadm.github.io/kubernetes-visual/';
 const DATE = '2026-11-27';
 const PATH = { es: id => `leccion/${id}/`, en: id => `en/lesson/${id}/` };
 const UP = { es: '../../', en: '../../../' };
