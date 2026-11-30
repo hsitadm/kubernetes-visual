@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pods y Deployments — Kubernetes Visual</title>
+<meta name="description" content="La pieza más pequeña de Kubernetes, por qué es desechable y cómo el clúster mantiene copias siempre vivas. Lección del curso visual e interactivo de Kubernetes.">
+<meta name="author" content="André Luiz">
+<link rel="canonical" href="https://hsitadm.github.io/kubernetes-visual/leccion/pods/">
+<link rel="icon" href="https://hsitadm.github.io/kubernetes-visual/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="es" href="https://hsitadm.github.io/kubernetes-visual/leccion/pods/">
+<link rel="alternate" hreflang="en" href="https://hsitadm.github.io/kubernetes-visual/en/lesson/pods/">
+<link rel="alternate" hreflang="x-default" href="https://hsitadm.github.io/kubernetes-visual/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Pods y Deployments">
+<meta property="og:description" content="La pieza más pequeña de Kubernetes, por qué es desechable y cómo el clúster mantiene copias siempre vivas.">
+<meta property="og:url" content="https://hsitadm.github.io/kubernetes-visual/leccion/pods/">
+<meta property="og:image" content="https://hsitadm.github.io/kubernetes-visual/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pods y Deployments">
+<meta name="twitter:description" content="La pieza más pequeña de Kubernetes, por qué es desechable y cómo el clúster mantiene copias siempre vivas.">
+<meta name="twitter:image" content="https://hsitadm.github.io/kubernetes-visual/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pods y Deployments","description":"La pieza más pequeña de Kubernetes, por qué es desechable y cómo el clúster mantiene copias siempre vivas.","url":"https://hsitadm.github.io/kubernetes-visual/leccion/pods/","inLanguage":"es","isAccessibleForFree":true,"timeRequired":"PT11M","educationalLevel":"Principiante","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://hsitadm.github.io/kubernetes-visual/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../?lang=es">Kubernetes Visual</a> / Ejecutar apps · <a href="../../en/lesson/pods/" hreflang="en">English version</a></p>
+<h1>Pods y Deployments</h1>
+<p class="lede">La pieza más pequeña de Kubernetes, por qué es desechable y cómo el clúster mantiene copias siempre vivas.</p>
+<p class="chips"><span>11 min</span><span>Principiante</span><span>12 pasos</span></p>
+<a class="cta" href="../../?lang=es#pods-1">▶ Abrir la lección interactiva</a>
+<p><small>Esta es la versión en texto. La lección interactiva tiene el diagrama animado de cada paso.</small></p>
+<h2>Vas a aprender</h2>
+<ul><li>Saber qué es un pod</li><li>Saber cuándo juntar contenedores en el mismo pod</li><li>Entender por qué los pods son desechables</li><li>Usar un Deployment para mantener copias vivas</li><li>Ver al clúster recuperarse de una máquina perdida</li></ul>
+<h2>Paso a paso</h2>
+<section class="st"><h3><span>Paso 1 · Concepto</span>El pod: la pieza más pequeña de Kubernetes</h3>
+<p>Kubernetes no corre contenedores sueltos. Envuelve el contenedor en un pod, que recibe su propia dirección IP y es la unidad que el clúster enciende, mueve y apaga.</p>
+<p>Pod, en inglés, es la vaina del frijol: una cáscara con uno o más granos dentro. En la mayoría de los casos, el pod tiene un solo contenedor.</p>
+<p class="nt key"><b>Idea clave:</b> El contenedor es el programa empaquetado. El pod es el departamento donde vive dentro del clúster, con dirección y recursos propios.</p>
+<pre><code>kubectl run api --image=loja/api:1.0</code></pre></section>
+<section class="st"><h3><span>Paso 2 · Concepto</span>Dos contenedores, un pod</h3>
+<p>A veces dos contenedores necesitan vivir pegados. Ejemplo: la API escribe logs en un archivo, y un segundo contenedor lee ese archivo y envía los logs a un sistema de monitoreo.</p>
+<p>Los contenedores del mismo pod comparten la dirección (hablan entre sí por localhost) y pueden compartir una carpeta, llamada volumen. Ese ayudante se llama sidecar, como el carrito lateral de una moto.</p>
+</section>
+<section class="st"><h3><span>Paso 3 · Concepto</span>Cuándo juntar y cuándo separar</h3>
+<p>Regla práctica: solo pon dos contenedores en el mismo pod si necesitan nacer, crecer y morir juntos.</p>
+<p>El sitio y la base de datos no son así. El sitio necesita 3 copias en el pico; la base de datos, una sola. Si estuvieran en el mismo pod, cada copia del sitio llevaría una base de datos consigo. Por eso van en pods separados.</p>
+<p class="nt good"><b>Bueno saber:</b> En la duda, separa. Los pods separados crecen, se actualizan y fallan de forma independiente.</p></section>
+<section class="st"><h3><span>Paso 4 · Problema</span>Los pods son desechables</h3>
+<p>El node se reinició por una actualización del sistema y el pod de la API murió con él. No vuelve solo: un pod creado a mano no tiene a nadie cuidándolo.</p>
+<p>Kubernetes no intenta reparar un pod muerto. Prefiere tirarlo y crear otro.</p>
+<p class="nt warn"><b>Atención:</b> Nunca guardes datos importantes solo dentro de un pod. Cuando desaparece, todo lo que estaba dentro desaparece con él.</p>
+<pre><code>kubectl get pods</code></pre></section>
+<section class="st"><h3><span>Paso 5 · Concepto</span>Ganado, no mascotas</h3>
+<p>Si tu gato se enferma, lo llevas al veterinario: es único. En un rebaño de mil cabezas, cada animal se trata como reemplazable. Kubernetes trata a los pods como rebaño.</p>
+<p>Un pod de reemplazo nace con otro nombre y otra dirección IP (de 10.1.0.12 a 10.1.0.47). Por eso nada debe depender de la dirección de un pod específico.</p>
+<p class="nt key"><b>Idea clave:</b> Los pods van y vienen. Lo estable es la descripción de lo que quieres, no el pod en sí.</p></section>
+<section class="st"><h3><span>Paso 6 · Solución</span>Deployment: el pedido por escrito</h3>
+<p>En vez de crear pods a mano, escribes un Deployment: un archivo YAML (un formato de texto simple) que dice “quiero 3 copias de la imagen loja/api:1.0”.</p>
+<p>Envías el archivo con kubectl apply. El API server lo verifica y anota el pedido en etcd. Todavía no existe ningún pod, pero el deseo quedó registrado.</p>
+<p class="nt key"><b>Idea clave:</b> El Deployment es la receta con cantidad. No es un pod: garantiza que los pods existan.</p>
+<pre><code>kubectl apply -f deployment.yaml</code></pre></section>
+<section class="st"><h3><span>Paso 7 · Concepto</span>Las copias se reparten</h3>
+<p>El Deployment crea un ReplicaSet, un contador cuya única tarea es mantener el número correcto de copias. El ReplicaSet crea 3 pods, y el scheduler pone cada uno en un node distinto.</p>
+<p>Repartir es a propósito: si una máquina cae, las otras copias siguen atendiendo.</p>
+<p class="nt good"><b>Bueno saber:</b> Las copias de un pod se llaman réplicas. Para algo importante, usa al menos 2; lo más común es 3.</p></section>
+<section class="st"><h3><span>Paso 8 · Problema</span>Un pod falla</h3>
+<p>Un bug hizo que la API usara demasiada memoria. El node mata el contenedor para proteger a los vecinos; en el panel esto aparece como OOMKilled, “muerto por falta de memoria”.</p>
+<p>El controller del ReplicaSet lo nota al instante: lo deseado es 3, lo real ahora es 2.</p>
+
+<pre><code>kubectl get deploy api</code></pre></section>
+<section class="st"><h3><span>Paso 9 · Solución</span>Un reemplazo nace solo</h3>
+<p>El ReplicaSet crea un pod nuevo, el scheduler elige un node y, en segundos, el número vuelve a 3.</p>
+<p>Nadie fue despertado, ningún script corrió. Esto se llama autocuración (self-healing).</p>
+<p class="nt key"><b>Idea clave:</b> Nunca dices “reinicia aquel pod”. Dices “quiero 3”, y el sistema persigue ese número.</p></section>
+<section class="st"><h3><span>Paso 10 · Problema</span>¿Y si se cae la máquina entera?</h3>
+<p>El node-3 tuvo una falla de hardware y dejó de responder. Su kubelet ya no envía noticias, y el control plane marca el node como NotReady (no listo).</p>
+<p>Kubernetes espera un poco, cerca de 5 minutos por defecto, porque puede ser solo una falla rápida de red. Después de eso, da por perdidos los pods de ese node.</p>
+<p class="nt warn"><b>Atención:</b> Durante esa espera, la app funciona con una copia menos. Por eso importan las réplicas extra.</p></section>
+<section class="st"><h3><span>Paso 11 · Solución</span>Los pods se mudan de casa</h3>
+<p>El ReplicaSet crea un reemplazo y el scheduler lo pone en un node sano, el node-1. El estado vuelve a coincidir con el deseado.</p>
+<p>Cuando el node-3 vuelva, simplemente recibirá pods nuevos en el futuro. No hay que “devolver” nada.</p>
+
+<pre><code>kubectl get pods -o wide</code></pre></section>
+<section class="st"><h3><span>Paso 12 · Resumen</span>Resumen: pod, ReplicaSet y Deployment</h3>
+<p>En el día a día solo escribes Deployments. Los ReplicaSets y los pods se crean a partir de ellos.</p>
+<p class="nt good"><b>Bueno saber:</b> Las bases de datos y otras apps que guardan datos usan un primo del Deployment, el StatefulSet, que da nombre y disco fijos a cada copia.</p>
+<table><thead><tr><th>Objeto</th><th>Qué es</th><th>Si desaparece…</th></tr></thead><tbody><tr><td>Pod</td><td>Casa de 1+ contenedores, con IP</td><td>No vuelve solo</td></tr><tr><td>ReplicaSet</td><td>Contador de copias</td><td>El Deployment lo recrea</td></tr><tr><td>Deployment</td><td>Pedido: imagen + cantidad</td><td>Queda guardado en etcd</td></tr></tbody></table></section>
+<a class="cta" href="../../?lang=es#pods-1">▶ Abrir la lección interactiva</a>
+<nav class="pn"><a href="../../leccion/images/" rel="prev">Lección anterior: Imágenes de contenedor</a><a href="../../leccion/workloads/" rel="next">Siguiente lección: Workloads: DaemonSet, StatefulSet, Job y más</a></nav>
+</main>
+</body>
+</html>

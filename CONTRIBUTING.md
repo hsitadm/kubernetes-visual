@@ -6,7 +6,7 @@ Thanks for helping! This project teaches Kubernetes with animated isometric diag
 
 - **Accuracy first.** Every technical statement must be backed by official sources ([kubernetes.io/docs](https://kubernetes.io/docs/), [kubernetes/kubernetes](https://github.com/kubernetes/kubernetes), [cncf/curriculum](https://github.com/cncf/curriculum)…). Mention the source in the PR. Do not invent commands, flags, outputs or exam weights.
 - **Reference version:** content targets the Kubernetes version in [`data/meta.js`](data/meta.js).
-- **Both languages, always.** A change in `i18n/pt.js` needs the matching change in `i18n/en.js` (CI checks parity).
+- **Both languages, always.** A change in `i18n/es.js` needs the matching change in `i18n/en.js` (CI checks parity).
 - **No production build, no runtime dependencies.** The site is static and served by GitHub Pages ([ADR-001](docs/adr/ADR-001-docker-first.md), [ADR-002](docs/adr/ADR-002-file-structure.md)).
 - **The terminal is a simulation.** Keep outputs realistic and deterministic, and never present them as a real cluster.
 
@@ -26,7 +26,7 @@ Before opening a PR, `make test` must pass. If you changed layout or diagrams, a
 
 | You want to… | Edit |
 |---|---|
-| Fix a lesson text or caption | `i18n/pt.js` and `i18n/en.js` |
+| Fix a lesson text or caption | `i18n/es.js` and `i18n/en.js` |
 | Change a diagram | `data/scenes.js` ([animation guide](docs/guides/ANIMATIONS.md)) |
 | Add a lesson | see [new lesson guide](docs/guides/NEW_LESSON.md) |
 | Add terminal support to a lesson | `js/term/lessons.js` (data) — rarely `js/term/engine.js` |

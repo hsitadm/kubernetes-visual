@@ -11,7 +11,7 @@ const pod = (id, lb, host, b, st) => ({ t: 'block', pod: 1, id, lb, host, b, st 
 const hostOf = (e, slabs) => slabs.find(s => s.id === e.host);
 const nodes = [slab('n0', 'node-1'), slab('n1', 'node-2'), slab('n2', 'node-3')];
 
-function load(entities, { lesson = 'pods', step = 6, lang = 'pt' } = {}) {
+function load(entities, { lesson = 'pods', step = 6, lang = 'es' } = {}) {
   return K8STERM._load({ lesson, step, lang, hostOf, sc: { e: [...nodes, ...entities] } });
 }
 const run = cmd => K8STERM._exec(cmd);
@@ -69,7 +69,7 @@ test('comando desconhecido avisa que é simulado', () => {
   load([]);
   const r = run('foo');
   assert.match(r.txt, /bash: foo: command not found/);
-  assert.match(r.txt, /simulado/);
+  assert.match(r.txt, /simulad[oa]/);
 });
 
 test('Secret: jsonpath + base64 -d revela o valor', () => {
@@ -78,10 +78,10 @@ test('Secret: jsonpath + base64 -d revela o valor', () => {
 });
 
 test('cat de arquivo é somente leitura (PT e EN)', () => {
-  load([], { lang: 'pt' });
-  const pt = run('cat deployment.yaml');
-  assert.match(pt.txt, /kind: Deployment/);
-  assert.match(pt.note, /Somente leitura/);
+  load([], { lang: 'es' });
+  const es = run('cat deployment.yaml');
+  assert.match(es.txt, /kind: Deployment/);
+  assert.match(es.note, /Solo lectura/);
   load([], { lang: 'en' });
   assert.match(run('cat deployment.yaml').note, /Read-only/);
   assert.match(run('vim deployment.yaml').note, /read-only/);

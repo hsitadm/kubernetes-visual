@@ -13,7 +13,7 @@ down:        ## Para tudo
 build:       ## Constrói a imagem de desenvolvimento
 	$(COMPOSE) --profile dev build dev
 
-test: build  ## Todos os testes: unitários, paridade PT/EN e E2E
+test: build  ## Todos os testes: unitários, paridade ES/EN e E2E
 	$(DEV) npm test
 
 test-unit: build

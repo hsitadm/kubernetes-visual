@@ -4,6 +4,13 @@ All notable changes to this project. Format based on [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Changed — Spanish replaces Portuguese (fork)
+- Site URL (canonical, Open Graph, JSON-LD, lesson pages, sitemap, robots.txt) now points to the fork: https://hsitadm.github.io/kubernetes-visual/.
+- **Languages are now Spanish and English.** `i18n/pt.js` was translated into `i18n/es.js` (all 27 lessons, 288 steps, captions, exam tips, simulator and mock-exam UI); diagram labels, CKA/CKAD/CKS pages (`data/certs.js`), the 60 KCNA/KCSA questions and the simulated terminal messages and YAML comments are in Spanish too.
+- The language menu offers **ES Español** and **EN English**; browsers set to Spanish (`es-*`) open in Spanish, everything else in English. `?lang=es` replaces `?lang=pt`.
+- Static lesson pages moved from `licao/<id>/` to `leccion/<id>/` (`hreflang="es"`); sitemap regenerated. `README.pt-BR.md` was replaced by `README.es.md`.
+- Tests updated: ES/EN parity, unit and E2E checks now expect the Spanish texts.
+
 ### Changed — live traffic in the diagrams
 - **New traffic engine** (`js/renderer.js`), modelled on the behaviour of designed-to-scale.vercel.app (our own code): each dot moves at a **constant speed in px/s**, whatever the arrow's length. Before, the duration was fixed, so dots on short arrows crawled and dots on long ones raced, up to 4× apart. Dots are born continuously and **stop before the arrowhead**.
 - **Arrival**: a green ring grows and fades where the request arrives (0.45 s). Error flows end in a red burst with an X (0.65 s).

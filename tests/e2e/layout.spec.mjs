@@ -18,7 +18,7 @@ test('cards de métricas cabem e a página não rola de lado', async ({ page }) 
 
 test('menu lateral: alça na borda recolhe; coluna de ícones com dicas, submenu por módulo e » para abrir', async ({ page }) => {
   await page.setViewportSize({ width: 1344, height: 800 });
-  const errors = await open(page, 'escala-1', 'pt');
+  const errors = await open(page, 'escala-1', 'es');
   const stage = async () => (await page.locator('.stage').boundingBox()).width;
   const before = await stage();
   await expect(page.locator('#rail')).toBeHidden();
@@ -32,7 +32,7 @@ test('menu lateral: alça na borda recolhe; coluna de ícones com dicas, submenu
   const fine = await page.evaluate(() => matchMedia('(hover:hover) and (pointer:fine)').matches);
   await h.hover();
   await expect(h).toHaveCSS('opacity', fine ? '1' : '0.9');
-  await expect(h).toHaveAttribute('aria-label', 'Recolher o menu');
+  await expect(h).toHaveAttribute('aria-label', 'Contraer el menú');
   await h.click();
   await expect(page.locator('body')).toHaveClass(/sidecol/);
   await expect(page.locator('#side')).toBeHidden();
@@ -42,7 +42,7 @@ test('menu lateral: alça na borda recolhe; coluna de ícones com dicas, submenu
 
   // dica no mouse em cima; relevo só no hover
   const m3 = page.locator('#rail .rb[data-m="2"]');
-  await expect(m3).toHaveAttribute('data-tip', /^03\. Operação · \d\/7$/);
+  await expect(m3).toHaveAttribute('data-tip', /^03\. Operación · \d\/7$/);
   await expect(m3).toHaveClass(/cur/);
   await page.locator('#railOpen').hover();
   if (fine) {
@@ -67,8 +67,8 @@ test('menu lateral: alça na borda recolhe; coluna de ícones com dicas, submenu
 
   // clicar numa lição navega e mantém o menu recolhido
   await m3.click();
-  await fly.locator('.les', { hasText: 'Quando um node cai' }).click();
-  await expect(page.locator('#title')).toHaveText('Quando um node cai');
+  await fly.locator('.les', { hasText: 'Cuando se cae un node' }).click();
+  await expect(page.locator('#title')).toHaveText('Cuando se cae un node');
   await expect(fly).toBeHidden();
   await expect(page.locator('body')).toHaveClass(/sidecol/);
 
@@ -91,7 +91,7 @@ test('menu lateral: alça na borda recolhe; coluna de ícones com dicas, submenu
 test('em tela estreita não há alça nem coluna de ícones; o ☰ continua abrindo a gaveta', async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 800 });
   await page.addInitScript(() => { try { localStorage.setItem('k8s-side', '0'); } catch {} });
-  await open(page, 'intro-1', 'pt');
+  await open(page, 'intro-1', 'es');
   await expect(page.locator('#sideH')).toBeHidden();
   await expect(page.locator('#rail')).toBeHidden();
   await page.locator('#menu').click();
@@ -99,7 +99,7 @@ test('em tela estreita não há alça nem coluna de ícones; o ☰ continua abri
 });
 
 test('caixa “Na prova” no celular e no desktop: abas respondem e nada estoura a largura', async ({ page }) => {
-  const errors = await open(page, 'cluster-1', 'pt');
+  const errors = await open(page, 'cluster-1', 'es');
   for (const id of ['cluster', 'hardening']) {
     await page.evaluate(h => { location.hash = h; }, `${id}-1`);
     const box = page.locator('#exam');
@@ -113,7 +113,7 @@ test('caixa “Na prova” no celular e no desktop: abas respondem e nada estour
 });
 
 test('simulados no celular e no desktop: nada estoura a largura', async ({ page }) => {
-  const errors = await open(page, 'intro-1', 'pt');
+  const errors = await open(page, 'intro-1', 'es');
   await page.goto('/#quiz');
   await expect(page.locator('.qzc')).toHaveCount(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);

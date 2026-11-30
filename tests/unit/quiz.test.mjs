@@ -1,4 +1,4 @@
-// Simulados KCNA e KCSA: estrutura das questões, distribuição pelos pesos oficiais e paridade PT/EN.
+// Simulados KCNA e KCSA: estrutura das questões, distribuição pelos pesos oficiais e paridade ES/EN.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -37,7 +37,7 @@ for (const id of ['kcna', 'kcsa']) {
       assert.ok(OFFICIAL[id][q.d] != null, `${q.id}: domínio`);
       assert.ok(Number.isInteger(q.ok) && q.ok >= 0 && q.ok < 4, `${q.id}: ok`);
       assert.ok(q.ref === null || /^https:\/\/\S+$/.test(q.ref), `${q.id}: ref`);
-      for (const l of ['pt', 'en']) {
+      for (const l of ['es', 'en']) {
         const t = q[l];
         assert.ok(t.q.length > 15 && t.e.length > 40, `${q.id}.${l}: texto`);
         assert.equal(t.o.length, 4, `${q.id}.${l}: 4 alternativas`);

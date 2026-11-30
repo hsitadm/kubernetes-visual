@@ -1,4 +1,4 @@
-/* Scene structure: language-neutral. Text lives in pt.js / en.js, keyed by lesson id and step index. */
+/* Scene structure: language-neutral. Text lives in es.js / en.js, keyed by lesson id and step index. */
 window.buildScenes=function(H){
 const{node,nodes,pod,blk,cp,users,kub,SV,ING,at,tl}=H;
 const PP=(id,i,lx,ly,...r)=>{const p=pod(id,i,0,...r);p.x+=lx-1.4;p.y+=ly-1.3;return p};
