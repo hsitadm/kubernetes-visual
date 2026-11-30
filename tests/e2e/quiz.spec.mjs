@@ -14,12 +14,12 @@ const answerAll = (page, right) => page.evaluate(r => {          // responde pel
 }, right);
 
 test('aba Simulados: tela inicial com KCNA e KCSA, formato da prova e pesos oficiais', async ({ page }) => {
-  const errors = await open(page, 'intro-1', 'pt');
+  const errors = await open(page, 'intro-1', 'es');
   await page.locator('#tabs button[data-v="quiz"]').click();
   await expect(page).toHaveURL(/#quiz$/);
   await expect(page.locator('.qzc')).toHaveCount(2);
-  await expect(page.locator('.qzc').first()).toContainText('60 questões · 90 min · 75% para passar');
-  await expect(page.locator('.qzc').first()).toContainText('30 questões · 45 min · 75% para passar');
+  await expect(page.locator('.qzc').first()).toContainText('60 preguntas · 90 min · 75% para aprobar');
+  await expect(page.locator('.qzc').first()).toContainText('30 preguntas · 45 min · 75% para aprobar');
   await expect(page.locator('.qzc').nth(1)).toContainText('Kubernetes Cluster Component Security');
   await page.locator('#tabs button[data-v="learn"]').click();
   await expect(page.locator('#title')).not.toBeEmpty();
@@ -27,10 +27,10 @@ test('aba Simulados: tela inicial com KCNA e KCSA, formato da prova e pesos ofic
 });
 
 test('KCNA: responder tudo certo dá 100% e aprovação; revisão mostra as 30 com explicação', async ({ page }) => {
-  const errors = await open(page, 'intro-1', 'pt');
+  const errors = await open(page, 'intro-1', 'es');
   await page.goto('/#quiz');
   await page.locator('[data-start="kcna"]').click();
-  await expect(page.locator('.qzbar')).toContainText('Questão 1 de 30');
+  await expect(page.locator('.qzbar')).toContainText('Pregunta 1 de 30');
   await answerAll(page, true);
   await expect(page.locator('.qzgrid button.an')).toHaveCount(30);
   await page.locator('[data-a="finish"]').click();                // tudo respondido: finaliza sem confirmação
@@ -40,7 +40,7 @@ test('KCNA: responder tudo certo dá 100% e aprovação; revisão mostra as 30 c
   await expect(page.locator('.qzrev li.ok')).toHaveCount(30);
   await expect(page.locator('.qzrev .qzexp').first()).not.toBeEmpty();
   await page.locator('a[href="#quiz"]').first().click();
-  await expect(page.locator('.qzbest').first()).toHaveText('Seu melhor resultado: 100%');
+  await expect(page.locator('.qzbest').first()).toHaveText('Tu mejor resultado: 100%');
   expect(errors).toEqual([]);
 });
 
@@ -60,16 +60,16 @@ test('KCSA em inglês: tudo errado reprova; confirmação ao finalizar com quest
 });
 
 test('tentativa continua depois de recarregar; teclado responde; tempo esgotado finaliza', async ({ page }) => {
-  await open(page, 'intro-1', 'pt');
+  await open(page, 'intro-1', 'es');
   await page.goto('/#quiz/kcna');
-  await expect(page.locator('.qzbar')).toContainText('Questão 1 de 30');   // arquivos do simulado vêm sob demanda
+  await expect(page.locator('.qzbar')).toContainText('Pregunta 1 de 30');   // arquivos do simulado vêm sob demanda
   await page.keyboard.press('2');
   await expect(page.locator('.qzo button[aria-checked="true"]')).toHaveCount(1);
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('.qzbar')).toContainText('Questão 3 de 30');
+  await expect(page.locator('.qzbar')).toContainText('Pregunta 3 de 30');
   await page.reload();
-  await expect(page.locator('.qzbar')).toContainText('Questão 3 de 30');
+  await expect(page.locator('.qzbar')).toContainText('Pregunta 3 de 30');
   await expect(page.locator('.qzgrid button.an')).toHaveCount(1);
   await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('k8s-quiz-kcna')); a.end = Date.now() - 1000; localStorage.setItem('k8s-quiz-kcna', JSON.stringify(a)); });
   await page.reload();

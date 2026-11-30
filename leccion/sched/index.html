@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scheduling: recursos, afinidad y taints — Kubernetes Visual</title>
+<meta name="description" content="Cómo decidir dónde corre cada pod: reservas de CPU y memoria, cuotas, etiquetas, afinidades, taints y mantenimiento de nodes. Lección del curso visual e interactivo de Kubernetes.">
+<meta name="author" content="André Luiz">
+<link rel="canonical" href="https://andrentfs.github.io/kubernetes-visual/leccion/sched/">
+<link rel="icon" href="https://andrentfs.github.io/kubernetes-visual/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="es" href="https://andrentfs.github.io/kubernetes-visual/leccion/sched/">
+<link rel="alternate" hreflang="en" href="https://andrentfs.github.io/kubernetes-visual/en/lesson/sched/">
+<link rel="alternate" hreflang="x-default" href="https://andrentfs.github.io/kubernetes-visual/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Scheduling: recursos, afinidad y taints">
+<meta property="og:description" content="Cómo decidir dónde corre cada pod: reservas de CPU y memoria, cuotas, etiquetas, afinidades, taints y mantenimiento de nodes.">
+<meta property="og:url" content="https://andrentfs.github.io/kubernetes-visual/leccion/sched/">
+<meta property="og:image" content="https://andrentfs.github.io/kubernetes-visual/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Scheduling: recursos, afinidad y taints">
+<meta name="twitter:description" content="Cómo decidir dónde corre cada pod: reservas de CPU y memoria, cuotas, etiquetas, afinidades, taints y mantenimiento de nodes.">
+<meta name="twitter:image" content="https://andrentfs.github.io/kubernetes-visual/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Scheduling: recursos, afinidad y taints","description":"Cómo decidir dónde corre cada pod: reservas de CPU y memoria, cuotas, etiquetas, afinidades, taints y mantenimiento de nodes.","url":"https://andrentfs.github.io/kubernetes-visual/leccion/sched/","inLanguage":"es","isAccessibleForFree":true,"timeRequired":"PT13M","educationalLevel":"Intermedio","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://andrentfs.github.io/kubernetes-visual/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../?lang=es">Kubernetes Visual</a> / Operación · <a href="../../en/lesson/sched/" hreflang="en">English version</a></p>
+<h1>Scheduling: recursos, afinidad y taints</h1>
+<p class="lede">Cómo decidir dónde corre cada pod: reservas de CPU y memoria, cuotas, etiquetas, afinidades, taints y mantenimiento de nodes.</p>
+<p class="chips"><span>13 min</span><span>Intermedio</span><span>12 pasos</span></p>
+<a class="cta" href="../../?lang=es#sched-1">▶ Abrir la lección interactiva</a>
+<p><small>Esta es la versión en texto. La lección interactiva tiene el diagrama animado de cada paso.</small></p>
+<h2>Vas a aprender</h2>
+<ul><li>Entender requests, limits y las clases de QoS</li><li>Limitar namespaces con LimitRange y ResourceQuota</li><li>Elegir nodes con nodeSelector y afinidad</li><li>Usar taints y tolerations</li><li>Hacer mantenimiento con cordon y drain</li><li>Entender static pods y nodeName</li></ul>
+<h2>Paso a paso</h2>
+<section class="st"><h3><span>Paso 1 · Contexto</span>Recordando: quién elige el node</h3>
+<p>Todo pod nuevo sin node pasa por el scheduler. Descarta los nodes que no sirven y califica a los que quedan.</p>
+<p>En esta lección vas a aprender a influir en esa elección: decir cuánto necesita el pod, dónde puede y dónde no puede correr.</p>
+</section>
+<section class="st"><h3><span>Paso 2 · Concepto</span>Requests, limits y QoS</h3>
+<p>El request es la reserva: el scheduler solo pone el pod en un node que tenga esa cantidad libre. El limit es el techo: si pasa el límite de CPU, el contenedor se vuelve más lento (throttling); si pasa el de memoria, muere (OOMKilled).</p>
+<p>Según la combinación, el pod recibe una clase de QoS: Guaranteed (request igual al limit), Burstable (solo algunos valores) o BestEffort (nada definido).</p>
+<p class="nt key"><b>Idea clave:</b> Cuando falta memoria en el node, el kubelet desaloja primero los BestEffort, después los Burstable. Los Guaranteed son los últimos.</p></section>
+<section class="st"><h3><span>Paso 3 · Problema</span>Los pods sin límites tumban a sus vecinos</h3>
+<p>Un job de reportes se creó sin requests ni limits. El scheduler pensó que no necesitaba nada y lo puso en el node-2, que ya estaba lleno.</p>
+<p>El job consumió toda la memoria. El kubelet empezó a desalojar pods (evicted) para salvar el node.</p>
+<p class="nt warn"><b>Atención:</b> Sin requests, el scheduler trabaja a ciegas. Sin limits, un pod puede consumir el node entero.</p></section>
+<section class="st"><h3><span>Paso 4 · Solución</span>LimitRange y ResourceQuota</h3>
+<p>LimitRange define valores predeterminados y máximos por contenedor en un namespace. Los pods sin requests reciben los predeterminados automáticamente.</p>
+<p>ResourceQuota define el total del namespace: por ejemplo, como máximo 4 CPUs reservadas y 10 pods. Un pedido por encima se rechaza con “exceeded quota”.</p>
+<p class="nt good"><b>Bueno saber:</b> Con una cuota de CPU o memoria activa, todo pod del namespace tiene que declarar requests, si no, se rechaza. Un LimitRange con valores predeterminados lo evita.</p>
+<pre><code>kubectl create quota loja --hard=requests.cpu=4,pods=10 -n loja</code></pre></section>
+<section class="st"><h3><span>Paso 5 · Concepto</span>nodeSelector: elegir por etiqueta</h3>
+<p>Los nodes también tienen labels. Marcas el node-2 con disktype=ssd y, en el pod, escribes nodeSelector: disktype: ssd.</p>
+<p>El scheduler solo considera nodes con esa etiqueta. Si ninguno la tiene, el pod queda Pending.</p>
+
+<pre><code>kubectl label node node-2 disktype=ssd</code></pre></section>
+<section class="st"><h3><span>Paso 6 · Concepto</span>Node affinity: reglas más ricas</h3>
+<p>La afinidad de node hace lo mismo que el nodeSelector, con más opciones: operadores como In, NotIn y Exists, y dos niveles.</p>
+<p>requiredDuringSchedulingIgnoredDuringExecution es obligatorio. preferredDuringSchedulingIgnoredDuringExecution es una preferencia con peso: el scheduler lo intenta, pero usa otro node si hace falta.</p>
+<p class="nt good"><b>Bueno saber:</b> “IgnoredDuringExecution” quiere decir que, si la etiqueta del node cambia después, el pod que ya está corriendo no se quita.</p></section>
+<section class="st"><h3><span>Paso 7 · Concepto</span>Afinidad entre pods</h3>
+<p>También se puede decidir en relación con otros pods. podAntiAffinity con topologyKey: kubernetes.io/hostname dice: “no pongas dos réplicas en el mismo node”.</p>
+<p>podAffinity hace lo contrario: acerca pods que hablan mucho, como la app y su caché.</p>
+<p class="nt key"><b>Idea clave:</b> La anti-afinidad reparte las réplicas: si un node cae, solo se va una copia con él.</p></section>
+<section class="st"><h3><span>Paso 8 · Concepto</span>Taints y tolerations: el letrero de “prohibido el paso”</h3>
+<p>Un taint es una marca en el node que repele pods. kubectl taint nodes node-3 gpu=true:NoSchedule hace que el scheduler evite el node-3.</p>
+<p>Solo entran pods con una toleration que coincida con el taint. Así se reservan los nodes caros, como los de GPU.</p>
+
+<table><thead><tr><th>Efecto</th><th>Qué hace</th></tr></thead><tbody><tr><td>NoSchedule</td><td>No programa pods nuevos</td></tr><tr><td>PreferNoSchedule</td><td>Lo evita, si puede</td></tr><tr><td>NoExecute</td><td>También expulsa a los que ya están</td></tr></tbody></table>
+<pre><code>kubectl taint nodes node-3 gpu=true:NoSchedule</code></pre></section>
+<section class="st"><h3><span>Paso 9 · Trade-off</span>Trade-off: tolerar no es ser atraído</h3>
+<p>El pod de machine learning tiene la toleration, pero el scheduler lo puso en el node-2. La toleration solo permite entrar al node con taint; no obliga.</p>
+<p>Para garantizar que vaya al node de GPU, combina la toleration con node affinity (o nodeSelector) apuntando a ese node.</p>
+<p class="nt warn"><b>Atención:</b> El taint aleja a los demás. La afinidad atrae al correcto. Para reservar un node, usa los dos.</p></section>
+<section class="st"><h3><span>Paso 10 · Concepto</span>Mantenimiento: cordon y drain</h3>
+<p>kubectl cordon node-2 marca el node como SchedulingDisabled: no entra nada nuevo, y lo que está ahí sigue.</p>
+<p>kubectl drain node-2 hace el cordon y además saca los pods de ahí con seguridad, para que se recreen en otros nodes. Después del mantenimiento, kubectl uncordon lo libera de nuevo.</p>
+<p class="nt warn"><b>Atención:</b> El drain se detiene en pods de DaemonSet y en pods con emptyDir. Usa --ignore-daemonsets y --delete-emptydir-data, entendiendo lo que hace cada uno.</p>
+<pre><code>kubectl drain node-2 --ignore-daemonsets --delete-emptydir-data</code></pre></section>
+<section class="st"><h3><span>Paso 11 · Concepto</span>Static pods y nodeName</h3>
+<p>Los componentes del control plane (etcd, API server, scheduler) son static pods: archivos YAML en /etc/kubernetes/manifests que el kubelet enciende solo, sin pasar por el scheduler.</p>
+<p>Y nodeName en el pod salta el scheduler: el pod va directo al node indicado. Útil cuando el scheduler está caído.</p>
+<p class="nt key"><b>Idea clave:</b> Un static pod aparece en kubectl con el nombre del node al final (como etcd-controlplane). Para cambiarlo, edita el archivo; borrarlo con kubectl no sirve.</p></section>
+<section class="st"><h3><span>Paso 12 · Resumen</span>Resumen: cómo influir en el scheduler</h3>
+<p>Los recursos dicen cuánto, las etiquetas y afinidades dicen dónde, los taints dicen dónde no.</p>
+
+<table><thead><tr><th>Recurso</th><th>Efecto</th></tr></thead><tbody><tr><td>requests/limits</td><td>Reserva y techo por contenedor</td></tr><tr><td>LimitRange/Quota</td><td>Predeterminados y totales por namespace</td></tr><tr><td>nodeSelector/affinity</td><td>Atrae hacia ciertos nodes</td></tr><tr><td>taint/toleration</td><td>Aleja de ciertos nodes</td></tr><tr><td>cordon/drain</td><td>Saca el node de uso</td></tr></tbody></table></section>
+<a class="cta" href="../../?lang=es#sched-1">▶ Abrir la lección interactiva</a>
+<nav class="pn"><a href="../../leccion/escala/" rel="prev">Lección anterior: Escalado automático</a><a href="../../leccion/rollout/" rel="next">Siguiente lección: Actualizar sin tumbar</a></nav>
+</main>
+</body>
+</html>

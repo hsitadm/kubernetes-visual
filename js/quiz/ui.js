@@ -12,7 +12,7 @@
   let A = null, timer = 0, confirming = false;
   const DB = () => window.K8SQUIZ || {};
   const T = (k, m = {}) => U_(k).replace(/\{(\w+)\}/g, (_, x) => m[x] ?? '');
-  const L_ = o => o[LANG] || o.pt;
+  const L_ = o => o[LANG] || o.es;
   const fmt = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   const load = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   const save = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -22,7 +22,7 @@
   /** Nova tentativa: ordem das questões e das alternativas embaralhada; tempo conta a partir de agora. */
   function start(id) {
     const Q = DB()[id];
-    A = { id, order: shuffle(Q.q.map((_, i) => i)), opts: Q.q.map(q => shuffle(q.pt.o.map((_, i) => i))), ans: {}, mark: {}, i: 0, t0: Date.now(), end: Date.now() + Q.minutes * 60000, done: false };
+    A = { id, order: shuffle(Q.q.map((_, i) => i)), opts: Q.q.map(q => shuffle(q.es.o.map((_, i) => i))), ans: {}, mark: {}, i: 0, t0: Date.now(), end: Date.now() + Q.minutes * 60000, done: false };
     save(KEY(id), A);
   }
   function grade(a) {

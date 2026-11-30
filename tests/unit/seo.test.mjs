@@ -41,5 +41,5 @@ test('index.html carrega só o loader de idioma, não os dois arquivos de texto 
   const html = readFileSync(resolve(ROOT, 'index.html'), 'utf8');
   assert.ok(html.includes('src="i18n/labels.js"'));
   assert.ok(html.includes('src="js/boot.js"'));
-  assert.ok(!/src="i18n\/(pt|en)\.js"/.test(html));
+  assert.ok(!/src="i18n\/(es|en)\.js"/.test(html));
 });

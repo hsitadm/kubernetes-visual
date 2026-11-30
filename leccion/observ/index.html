@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Observabilidad y debug — Kubernetes Visual</title>
+<meta name="description" content="Ver lo que está haciendo la app: logs, eventos, métricas, comandos dentro del pod y los cambios de API. Lección del curso visual e interactivo de Kubernetes.">
+<meta name="author" content="André Luiz">
+<link rel="canonical" href="https://andrentfs.github.io/kubernetes-visual/leccion/observ/">
+<link rel="icon" href="https://andrentfs.github.io/kubernetes-visual/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="es" href="https://andrentfs.github.io/kubernetes-visual/leccion/observ/">
+<link rel="alternate" hreflang="en" href="https://andrentfs.github.io/kubernetes-visual/en/lesson/observ/">
+<link rel="alternate" hreflang="x-default" href="https://andrentfs.github.io/kubernetes-visual/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Observabilidad y debug">
+<meta property="og:description" content="Ver lo que está haciendo la app: logs, eventos, métricas, comandos dentro del pod y los cambios de API.">
+<meta property="og:url" content="https://andrentfs.github.io/kubernetes-visual/leccion/observ/">
+<meta property="og:image" content="https://andrentfs.github.io/kubernetes-visual/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Observabilidad y debug">
+<meta name="twitter:description" content="Ver lo que está haciendo la app: logs, eventos, métricas, comandos dentro del pod y los cambios de API.">
+<meta name="twitter:image" content="https://andrentfs.github.io/kubernetes-visual/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Observabilidad y debug","description":"Ver lo que está haciendo la app: logs, eventos, métricas, comandos dentro del pod y los cambios de API.","url":"https://andrentfs.github.io/kubernetes-visual/leccion/observ/","inLanguage":"es","isAccessibleForFree":true,"timeRequired":"PT12M","educationalLevel":"Intermedio","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://andrentfs.github.io/kubernetes-visual/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../?lang=es">Kubernetes Visual</a> / Operación · <a href="../../en/lesson/observ/" hreflang="en">English version</a></p>
+<h1>Observabilidad y debug</h1>
+<p class="lede">Ver lo que está haciendo la app: logs, eventos, métricas, comandos dentro del pod y los cambios de API.</p>
+<p class="chips"><span>12 min</span><span>Intermedio</span><span>10 pasos</span></p>
+<a class="cta" href="../../?lang=es#observ-1">▶ Abrir la lección interactiva</a>
+<p><small>Esta es la versión en texto. La lección interactiva tiene el diagrama animado de cada paso.</small></p>
+<h2>Vas a aprender</h2>
+<ul><li>Leer logs, incluso de contenedores específicos</li><li>Saber dónde viven los logs y cómo centralizarlos</li><li>Usar events y kubectl top</li><li>Depurar con exec, port-forward y debug</li><li>Formatear salidas con jsonpath y custom-columns</li><li>Lidiar con APIs obsoletas</li></ul>
+<h2>Paso a paso</h2>
+<section class="st"><h3><span>Paso 1 · Contexto</span>kubectl logs: lo que dijo la app</h3>
+<p>Todo lo que el contenedor escribe en la salida estándar (stdout y stderr) se vuelve log. kubectl logs api-7d9 lo muestra; -f lo sigue en vivo; --tail=50 toma solo el final.</p>
+<p>Para varias réplicas: kubectl logs -l app=api o kubectl logs deploy/api (elige un pod del Deployment).</p>
+<p class="nt key"><b>Idea clave:</b> Las apps en contenedor deben escribir en stdout, no en archivo. Así Kubernetes las captura sin configuración extra.</p>
+<pre><code>kubectl logs -f deploy/api</code></pre></section>
+<section class="st"><h3><span>Paso 2 · Concepto</span>Pods con más de un contenedor</h3>
+<p>Si el pod tiene más de un contenedor, kubectl logs te pide que elijas: -c app o -c log. --all-containers=true junta todo.</p>
+<p>Los init containers también tienen logs. Si el pod está atascado en Init, mira el log del init container por su nombre.</p>
+
+<pre><code>kubectl logs api-7d9 -c log-shipper</code></pre></section>
+<section class="st"><h3><span>Paso 3 · Concepto</span>Dónde viven los logs</h3>
+<p>En el node, el runtime escribe los logs en /var/log/pods y el kubelet hace la rotación. Cuando el pod se borra, esos logs se van.</p>
+<p>Para guardarlos y buscarlos, un agente como Fluent Bit corre en cada node (un DaemonSet), lee esa carpeta y los envía a un sistema central como Loki o Elasticsearch.</p>
+<p class="nt good"><b>Bueno saber:</b> kubectl logs solo muestra lo que todavía está en el node. El historial largo depende del sistema central.</p></section>
+<section class="st"><h3><span>Paso 4 · Concepto</span>Events: el diario del clúster</h3>
+<p>Kubernetes registra eventos: Scheduled, Pulling, Pulled, Started, BackOff, FailedScheduling. Aparecen al final del describe y en kubectl get events.</p>
+<p>Los eventos expiran después de cerca de una hora. Ordénalos por tiempo con --sort-by=.lastTimestamp y fíltralos con --field-selector.</p>
+<p class="nt warn"><b>Atención:</b> Los eventos son la primera pista cuando el log está vacío, como en ImagePullBackOff y Pending.</p>
+<pre><code>kubectl get events -A --sort-by=.lastTimestamp</code></pre></section>
+<section class="st"><h3><span>Paso 5 · Concepto</span>Métricas: kubectl top</h3>
+<p>El metrics-server recoge CPU y memoria de cada kubelet. Con él instalado, kubectl top nodes y kubectl top pods muestran el consumo actual.</p>
+<p>Usa --sort-by=cpu o memory para encontrar el pod más pesado, y --containers para verlo por contenedor. El HPA usa estas mismas métricas.</p>
+<p class="nt good"><b>Bueno saber:</b> Sin metrics-server, kubectl top responde “Metrics API not available”.</p>
+<pre><code>kubectl top pods -A --sort-by=memory</code></pre></section>
+<section class="st"><h3><span>Paso 6 · Concepto</span>Entrar al pod y abrir un túnel</h3>
+<p>kubectl exec -it api-7d9 -- sh abre una terminal dentro del contenedor. Útil para ver archivos, variables y probar conexiones.</p>
+<p>kubectl port-forward svc/api 8080:80 crea un túnel desde tu computadora hasta el Service. Accedes a localhost:8080 sin exponer nada hacia afuera.</p>
+
+<pre><code>kubectl port-forward svc/api 8080:80</code></pre></section>
+<section class="st"><h3><span>Paso 7 · Concepto</span>kubectl debug: cuando el contenedor no tiene shell</h3>
+<p>Las imágenes mínimas (distroless) no tienen sh ni herramientas. exec no ayuda.</p>
+<p>kubectl debug agrega un contenedor efímero al pod, con la imagen que quieras (busybox, netshoot), compartiendo el proceso y la red del contenedor objetivo con --target.</p>
+<p class="nt good"><b>Bueno saber:</b> kubectl debug node/node-1 -it --image=busybox abre un pod con acceso al sistema del node, en /host.</p>
+<pre><code>kubectl debug -it api-7d9 --image=busybox --target=api</code></pre></section>
+<section class="st"><h3><span>Paso 8 · Concepto</span>Salidas a la medida</h3>
+<p>-o wide muestra IP y node; -o yaml muestra el objeto entero. -o jsonpath='{.items[*].metadata.name}' extrae solo lo que quieres.</p>
+<p>-o custom-columns arma una tabla con las columnas que elijas, y --sort-by ordena por cualquier campo.</p>
+<p class="nt key"><b>Idea clave:</b> El examen pide mucho “guarda la lista X en el archivo Y”. jsonpath y custom-columns lo resuelven rápido.</p>
+<pre><code>kubectl get pods -o custom-columns=NAME:.metadata.name,NODE:.spec.nodeName</code></pre></section>
+<section class="st"><h3><span>Paso 9 · Trade-off</span>Trade-off: APIs que salen de circulación</h3>
+<p>Cada objeto tiene una apiVersion. Las versiones beta se reemplazan y, después de un aviso, se eliminan. Ingress en extensions/v1beta1 dejó de existir en la 1.22; hoy es networking.k8s.io/v1.</p>
+<p>Los manifiestos viejos dejan de funcionar cuando el clúster se actualiza. kubectl api-resources y api-versions muestran lo que el clúster acepta.</p>
+<p class="nt warn"><b>Atención:</b> Antes de un upgrade, busca apiVersions eliminadas en tus manifiestos y charts. kubectl avisa cuando usas APIs obsoletas.</p>
+<pre><code>kubectl api-resources | grep -i ingress</code></pre></section>
+<section class="st"><h3><span>Paso 10 · Resumen</span>Resumen: la caja de herramientas</h3>
+<p>Los logs dicen lo que habló la app, los events lo que hizo el clúster, top cuánto consume cada uno.</p>
+
+<table><thead><tr><th>Pregunta</th><th>Comando</th></tr></thead><tbody><tr><td>¿Qué dijo la app?</td><td>logs (-c, --previous, -f)</td></tr><tr><td>¿Qué pasó?</td><td>get events, describe</td></tr><tr><td>¿Cuánto consume?</td><td>top pods/nodes</td></tr><tr><td>Necesito entrar</td><td>exec, debug</td></tr><tr><td>Necesito probar</td><td>port-forward</td></tr></tbody></table></section>
+<a class="cta" href="../../?lang=es#observ-1">▶ Abrir la lección interactiva</a>
+<nav class="pn"><a href="../../leccion/helm/" rel="prev">Lección anterior: Helm y Kustomize</a><a href="../../leccion/kubeadm/" rel="next">Siguiente lección: Instalar y mantener el clúster con kubeadm</a></nav>
+</main>
+</body>
+</html>

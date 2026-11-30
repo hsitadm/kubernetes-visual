@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Constrói a imagem de desenvolvimento
         run: docker compose --profile dev build dev
-      - name: Testes (unitários, paridade PT/EN, E2E)
+      - name: Testes (unitários, paridade ES/EN, E2E)
         run: docker compose --profile dev run --rm -e CI=1 dev npm test
       - name: Relatório do Playwright
         if: failure()

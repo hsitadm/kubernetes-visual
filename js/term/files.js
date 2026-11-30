@@ -34,7 +34,7 @@ ${o.ctrExtra||''}        resources:
 const PROBES=`        startupProbe:
           httpGet: {path: /healthz, port: 8080}
           periodSeconds: 10
-          failureThreshold: 30      # até 5 min para subir
+          failureThreshold: 30      # hasta 5 min para subir
         readinessProbe:
           httpGet: {path: /ready, port: 8080}
           periodSeconds: 5
@@ -105,7 +105,7 @@ metadata:
   name: db-cred
 type: Opaque
 data:
-  username: bG9qYQ==      # "loja"  (base64, não é criptografia)
+  username: bG9qYQ==      # "loja"  (base64, no es cifrado)
   password: czNuaDQ=      # "s3nh4"`,
 'pv.yaml':`apiVersion: v1
 kind: PersistentVolume
@@ -205,7 +205,7 @@ kind: CronJob
 metadata:
   name: backup
 spec:
-  schedule: "0 3 * * *"       # todo dia às 3h
+  schedule: "0 3 * * *"       # todos los días a las 3h
   jobTemplate:
     spec:
       template:
@@ -221,7 +221,7 @@ metadata:
   name: deny-all
   namespace: dados
 spec:
-  podSelector: {}            # todos os pods do namespace
+  podSelector: {}            # todos los pods del namespace
   policyTypes: [Ingress]`,
 'allow-loja.yaml':`apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -279,7 +279,7 @@ kind: Service
 metadata:
   name: db
 spec:
-  clusterIP: None             # headless: DNS devolve o IP de cada pod
+  clusterIP: None             # headless: el DNS devuelve la IP de cada pod
   selector:
     app: db
   ports:
@@ -290,7 +290,7 @@ metadata:
   name: api
 spec:
   parentRefs:
-  - name: loja                # o Gateway
+  - name: loja                # el Gateway
   hostnames: ["loja.com"]
   rules:
   - matches:
@@ -338,7 +338,7 @@ const FILEV={
 `}).replace(/(\n            memory: 512Mi)$/,'$1\n      volumes:\n      - name: data\n        persistentVolumeClaim:\n          claimName: dados')},
  service:{'deployment.yaml':DEP({})},
  probes:{'deployment.yaml':DEP({ctrExtra:PROBES})},
- nodefail:{'deployment.yaml':DEP({podExtra:`      # padrão adicionado pelo Kubernetes em todo pod:
+ nodefail:{'deployment.yaml':DEP({podExtra:`      # predeterminado, agregado por Kubernetes a todo pod:
       tolerations:
       - key: node.kubernetes.io/unreachable
         operator: Exists
@@ -367,7 +367,7 @@ spec:
   - metadata:
       name: data
     spec:
-      accessModes: [ReadWriteOnce]   # um node por vez
+      accessModes: [ReadWriteOnce]   # un node a la vez
       resources:
         requests:
           storage: 1Gi`},
@@ -377,12 +377,12 @@ metadata:
   name: web
 spec:
   selector:
-    app: wbe                  # repare no nome do label
+    app: wbe                  # fíjate en el nombre del label
   ports:
   - port: 80
     targetPort: 80`},
 };
-const CMT_EN=[['# até 5 min para subir','# up to 5 min to start'],['(base64, não é criptografia)','(base64, not encryption)'],['# todo dia às 3h','# every day at 3 am'],['# todos os pods do namespace','# every pod in the namespace'],['# Service headless','# headless Service'],['# headless: DNS devolve o IP de cada pod','# headless: DNS returns each pod IP'],['# o Gateway','# the Gateway'],['# padrão adicionado pelo Kubernetes em todo pod:','# default added by Kubernetes to every pod:'],['# um node por vez','# one node at a time'],['# repare no nome do label','# look closely at the label']];
+const CMT_EN=[['# hasta 5 min para subir','# up to 5 min to start'],['(base64, no es cifrado)','(base64, not encryption)'],['# todos los días a las 3h','# every day at 3 am'],['# todos los pods del namespace','# every pod in the namespace'],['# Service headless','# headless Service'],['# headless: el DNS devuelve la IP de cada pod','# headless: DNS returns each pod IP'],['# el Gateway','# the Gateway'],['# predeterminado, agregado por Kubernetes a todo pod:','# default added by Kubernetes to every pod:'],['# un node a la vez','# one node at a time'],['# fíjate en el nombre del label','# look closely at the label']];
 const D=window.K8STERM_DATA=window.K8STERM_DATA||{};
 Object.assign(D,{FILES,LS,FILEV,CMT_EN});
 })();

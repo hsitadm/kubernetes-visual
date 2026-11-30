@@ -15,7 +15,7 @@ export async function hermetic(page) {
     return r.fulfill({ status: 200, body: '' });
   });
 }
-export async function open(page, hash = 'intro-1', lang = 'pt') {
+export async function open(page, hash = 'intro-1', lang = 'es') {
   await hermetic(page);
   await page.addInitScript(l => { try { localStorage.setItem('k8s-lang', l); } catch {} }, lang);
   const errors = [];
